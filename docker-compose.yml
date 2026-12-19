@@ -1,0 +1,30 @@
+services:
+  teneo-beacon:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: sicnull/teneo-beacon
+    container_name: teneo-beacon
+    restart: unless-stopped
+    # Host networking keeps the Beacon on the home connection and avoids
+    # extra NAT in front of the relay. Teneo does not support VPNs/proxies.
+    network_mode: host
+    volumes:
+      - teneo-data:/data
+    environment:
+      TZ: ${TZ:-America/New_York}
+      # Optional ISO country override, e.g. US
+      TENEO_COUNTRY: ${TENEO_COUNTRY:-}
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  teneo-data:
+    name: teneo-data
